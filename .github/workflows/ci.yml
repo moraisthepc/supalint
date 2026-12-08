@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: [22, 24]
+        include:
+          - os: windows-latest
+            node: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+        if: matrix.os == 'ubuntu-latest'
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: CLI smoke test
+        shell: bash
+        run: |
+          node dist/cli.js test/fixtures/secure
+          node dist/cli.js test/fixtures/vulnerable --fail-on none --no-color
+
+  node20:
+    name: Runs on Node 20
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm prune --omit=dev
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Built CLI works on the minimum supported Node version
+        run: |
+          node --version
+          node dist/cli.js --version
+          node dist/cli.js test/fixtures/secure
+          set +e
+          node dist/cli.js test/fixtures/vulnerable --format json > report.json
+          code=$?
+          set -e
+          test "$code" -eq 1
+          node -e "const r=require('./report.json'); if (r.summary.total < 10) process.exit(1)"
+
+  action:
+    name: GitHub Action
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clean project passes
+        uses: ./
+        with:
+          path: test/fixtures/secure
+          upload-sarif: 'false'
+      - name: Vulnerable project fails
+        id: vulnerable
+        continue-on-error: true
+        uses: ./
+        with:
+          path: test/fixtures/vulnerable
+          upload-sarif: 'false'
+          sarif-file: vulnerable.sarif
+      - name: Check the action failed and wrote SARIF
+        env:
+          OUTCOME: ${{ steps.vulnerable.outcome }}
+          FINDINGS: ${{ steps.vulnerable.outputs.findings }}
+        run: |
+          test "$OUTCOME" = "failure"
+          test "$FINDINGS" -gt 0
+          test -s vulnerable.sarif

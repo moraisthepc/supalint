@@ -1,0 +1,94 @@
+name: supalint
+description: Security linter for Supabase + Next.js apps. Finds leaked service keys, tables without RLS and permissive policies, and reports them in code scanning.
+author: moraisthepc
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  path:
+    description: Directory to scan, relative to the repository root.
+    required: false
+    default: .
+  fail-on:
+    description: Fail the job when a finding is at or above this severity (critical, high, medium, low, none).
+    required: false
+    default: high
+  upload-sarif:
+    description: 'Upload the SARIF report to GitHub code scanning. Needs the `security-events: write` permission.'
+    required: false
+    default: 'true'
+  sarif-file:
+    description: Where to write the SARIF report.
+    required: false
+    default: supalint.sarif
+  config:
+    description: Path to a supalint.config.json file. Defaults to the one in `path`, if any.
+    required: false
+    default: ''
+
+outputs:
+  findings:
+    description: Total number of findings.
+    value: ${{ steps.scan.outputs.findings }}
+  sarif-file:
+    description: Path of the SARIF report.
+    value: ${{ inputs.sarif-file }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    # Built from the tagged source, so `uses: moraisthepc/supalint@v1` runs exactly that version.
+    - name: Build supalint
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci --no-audit --no-fund --ignore-scripts --loglevel=error
+        npm run build --silent
+
+    - name: Run supalint
+      id: scan
+      shell: bash
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        SARIF_FILE: ${{ inputs.sarif-file }}
+        CONFIG: ${{ inputs.config }}
+      run: |
+        cli="$GITHUB_ACTION_PATH/dist/cli.js"
+        config_args=()
+        if [ -n "$CONFIG" ]; then config_args=(--config "$CONFIG"); fi
+
+        # Human-readable report in the job log.
+        FORCE_COLOR=1 node "$cli" "$SCAN_PATH" --fail-on none "${config_args[@]}"
+
+        set +e
+        node "$cli" "$SCAN_PATH" --format sarif --output "$SARIF_FILE" --fail-on "$FAIL_ON" "${config_args[@]}"
+        code=$?
+        set -e
+        if [ "$code" -ge 2 ]; then exit "$code"; fi
+
+        findings=$(node -e "const s=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(s.runs[0].results.length)" "$SARIF_FILE")
+        echo "findings=$findings" >> "$GITHUB_OUTPUT"
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+
+    - name: Upload SARIF to code scanning
+      if: inputs.upload-sarif == 'true'
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: ${{ inputs.sarif-file }}
+        category: supalint
+
+    - name: Fail on findings
+      if: steps.scan.outputs.exit-code == '1'
+      shell: bash
+      env:
+        FAIL_ON: ${{ inputs.fail-on }}
+        FINDINGS: ${{ steps.scan.outputs.findings }}
+      run: |
+        echo "::error::supalint found problems at or above severity '$FAIL_ON' ($FINDINGS finding(s) in total). See the log above or the code scanning tab."
+        exit 1
