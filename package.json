@@ -1,0 +1,80 @@
+{
+  "name": "supalint",
+  "version": "0.1.0",
+  "description": "Security linter for Supabase + Next.js SaaS projects. Finds leaked service keys, tables without RLS, permissive policies, unauthenticated API routes and more.",
+  "keywords": [
+    "supabase",
+    "nextjs",
+    "security",
+    "sast",
+    "linter",
+    "rls",
+    "row-level-security",
+    "cli",
+    "devsecops",
+    "saas"
+  ],
+  "homepage": "https://github.com/moraisthepc/supalint#readme",
+  "bugs": {
+    "url": "https://github.com/moraisthepc/supalint/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moraisthepc/supalint.git"
+  },
+  "license": "MIT",
+  "author": "moraisthepc",
+  "type": "module",
+  "bin": {
+    "supalint": "dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "scan:fixtures": "node dist/cli.js test/fixtures/vulnerable --fail-on none",
+    "prepublishOnly": "npm run lint && npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "commander": "^14.0.3",
+    "ignore": "^7.0.17",
+    "picocolors": "^1.1.1",
+    "picomatch": "^4.0.7",
+    "tinyglobby": "^0.2.17"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "@types/picomatch": "^4.0.3",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}
