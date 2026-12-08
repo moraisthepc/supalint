@@ -1,0 +1,52 @@
+name: New rule
+description: Propose a check for a mistake that leaks data or grants access in Supabase / Next.js apps.
+labels: [new rule]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Great rules catch mistakes that happen in real apps and have few false positives.
+        Want to implement it yourself? Say so below; CONTRIBUTING.md has a step-by-step guide.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What mistake should supalint catch?
+      description: What goes wrong, and what can an attacker do because of it?
+    validations:
+      required: true
+  - type: textarea
+    id: vulnerable
+    attributes:
+      label: Vulnerable example
+      description: Code or SQL that the rule must flag. Use fake keys only.
+      render: ts
+    validations:
+      required: true
+  - type: textarea
+    id: safe
+    attributes:
+      label: Safe examples (must NOT be flagged)
+      description: Similar-looking code that is fine. This is what keeps the rule from being noisy.
+      render: ts
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Suggested severity
+      options:
+        - critical (anyone can read/change other users' data or get admin access)
+        - high (serious exposure with one extra condition)
+        - medium (risky pattern, sometimes intentional)
+        - low (hardening)
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Docs, write-ups or incidents that show this matters.
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to implement this rule

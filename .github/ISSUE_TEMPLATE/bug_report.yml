@@ -1,0 +1,59 @@
+name: Bug report
+description: A crash, a wrong result, or a false positive / false negative in a rule.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Remove real keys, project URLs and personal data** from everything you paste here.
+        Found a security problem in supalint itself? Please report it privately instead: see SECURITY.md.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem?
+      options:
+        - False positive (flagged code that is fine)
+        - False negative (missed a real problem)
+        - Crash or error
+        - Wrong output (format, line numbers, exit code)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: Rule ID
+      description: If it is about a specific rule.
+      placeholder: SUPA005
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal example
+      description: The smallest file(s) that reproduce it, and the command you ran.
+      placeholder: |
+        supabase/migrations/001.sql:
+        ```sql
+        create policy ...
+        ```
+
+        Command: npx supalint --format json
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: supalint version
+      description: Output of `npx supalint --version`
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Node.js version and OS
+      placeholder: Node 22.12, macOS 15
