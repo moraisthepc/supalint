@@ -10,6 +10,7 @@ import { supa007 } from './supa007-public-storage-bucket.js';
 import { supa008 } from './supa008-route-without-auth.js';
 import { supa009 } from './supa009-missing-security-headers.js';
 import { supa010 } from './supa010-service-client-in-component.js';
+import { supa012 } from './supa012-permissive-cors.js';
 
 /** Static rules, run on every scan. Add new rules here. */
 export const rules: Rule[] = [
@@ -23,10 +24,11 @@ export const rules: Rule[] = [
   supa008,
   supa009,
   supa010,
+  supa012,
 ];
 
 /** Metadata for every rule, including the ones that only run with --live. */
-export const allRuleMeta: RuleMeta[] = [...rules, supa011];
+export const allRuleMeta: RuleMeta[] = [...rules, supa011].sort((a, b) => a.id.localeCompare(b.id));
 
 export const DOCS_BASE = 'https://github.com/moraisthepc/supalint/blob/main/docs/rules';
 
