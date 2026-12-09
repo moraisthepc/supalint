@@ -17,7 +17,7 @@ describe('pretty reporter', () => {
     expect(critical).toBeGreaterThan(-1);
     expect(critical).toBeLessThan(high);
     expect(high).toBeLessThan(low);
-    expect(out).toMatch(/✖ 14 problems \(7 critical, 2 high, 4 medium, 1 low\)/);
+    expect(out).toMatch(/✖ 14 problems \(8 critical, 1 high, 4 medium, 1 low\)/);
     expect(out).toContain('supabase/migrations/20240101000000_init.sql:20');
     expect(out).toContain('Fix:');
     expect(out).toContain('Docs: https://github.com/moraisthepc/supalint/blob/main/docs/rules/');
@@ -37,7 +37,7 @@ describe('json reporter', () => {
   it('produces a parseable report with a summary', () => {
     const json = JSON.parse(formatJson(vulnerable, '1.2.3'));
     expect(json.tool).toEqual({ name: 'supalint', version: '1.2.3' });
-    expect(json.summary).toMatchObject({ total: 14, critical: 7, high: 2, medium: 4, low: 1 });
+    expect(json.summary).toMatchObject({ total: 14, critical: 8, high: 1, medium: 4, low: 1 });
     expect(json.findings[0]).toMatchObject({
       ruleId: expect.stringMatching(/^SUPA\d{3}$/),
       severity: 'critical',

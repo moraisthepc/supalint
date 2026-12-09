@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- SUPA003 reports Git-tracked env files as critical even when covered by `.gitignore`, with guidance to stop tracking the file and rotate exposed secrets.
+
 ## [0.1.0] - 2026-12-07
 
 First public release.

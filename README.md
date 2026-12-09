@@ -38,7 +38,7 @@ These are not exotic attacks. They show up again and again in apps built fast, i
 ```text
 $ npx supalint
 
- CRITICAL (7)
+ CRITICAL (8)
 
   ✖ SUPA010  Supabase client created with the service key in a client component
     app/dashboard/page.tsx:6
@@ -64,7 +64,7 @@ $ npx supalint
     GET, DELETE handler has no authentication check (no getUser/getSession/auth()/signature verification found).
     ...
 
-✖ 14 problems (7 critical, 2 high, 4 medium, 1 low) · 11 files scanned in 24ms
+✖ 14 problems (8 critical, 1 high, 4 medium, 1 low) · 11 files scanned in 24ms
 ```
 
 This is the real output for [`test/fixtures/vulnerable`](test/fixtures/vulnerable), a small app that makes every mistake on purpose.
@@ -93,7 +93,7 @@ Exit codes: `0` nothing at or above `--fail-on`, `1` findings at or above `--fai
 | -------------------------------- | --------------- | --------------------------------------------------------------------------------------------------- |
 | [SUPA001](docs/rules/SUPA001.md) | critical        | Service role key in client code, in a `NEXT_PUBLIC_` variable or in `next.config` `env`             |
 | [SUPA002](docs/rules/SUPA002.md) | critical        | Hardcoded JWT with `"role": "service_role"`, or an `sb_secret_` key                                 |
-| [SUPA003](docs/rules/SUPA003.md) | high            | `.env*` file not covered by `.gitignore`                                                            |
+| [SUPA003](docs/rules/SUPA003.md) | high / critical | `.env*` file not covered by `.gitignore` or already tracked by Git                                  |
 | [SUPA004](docs/rules/SUPA004.md) | critical        | Table in `public` created without `enable row level security`                                       |
 | [SUPA005](docs/rules/SUPA005.md) | critical to low | RLS policy with `using (true)` / `with check (true)`, or open to `anon` without checking the caller |
 | [SUPA006](docs/rules/SUPA006.md) | high            | `security definer` function without `set search_path`                                               |

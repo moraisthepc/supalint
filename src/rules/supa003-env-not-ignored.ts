@@ -13,6 +13,16 @@ export const supa003: Rule = {
     const findings: RawFinding[] = [];
     for (const file of ctx.files) {
       if (!isEnvFile(file) || isEnvTemplate(file)) continue;
+      if (ctx.isGitTracked(file)) {
+        findings.push({
+          file,
+          line: 1,
+          severity: 'critical',
+          message: `${file} is tracked by git. Ignoring it now does not remove it from the index or history.`,
+          fix: 'Stop tracking the file with `git rm --cached -- <file>`, add it to .gitignore, and commit the removal. Rotate every secret it contained if it was committed or shared; removing it does not erase git history.',
+        });
+        continue;
+      }
       if (ctx.isGitIgnored(file)) continue;
       findings.push({
         file,
