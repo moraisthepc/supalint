@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import ignore, { type Ignore } from 'ignore';
@@ -36,7 +37,12 @@ const MAX_FILE_BYTES = 1024 * 1024;
  * Builds a context from a list of files and a reader. Shared by the disk and in-memory contexts so
  * tests exercise exactly the same .gitignore logic as real scans.
  */
-export function buildContext(files: string[], read: (file: string) => string): ProjectContext {
+export function buildContext(
+  files: string[],
+  read: (file: string) => string,
+  trackedFiles: readonly string[] = [],
+): ProjectContext {
+  const tracked = new Set(trackedFiles);
   const sorted = [...files].sort();
   const cache = new Map<string, string>();
   const readCached = (file: string): string => {
@@ -60,6 +66,7 @@ export function buildContext(files: string[], read: (file: string) => string): P
   return {
     files: sorted,
     read: readCached,
+    isGitTracked: (file) => tracked.has(file),
     isGitIgnored(file) {
       let ignored = false;
       for (const { dir, ig } of gitignores) {
@@ -93,14 +100,39 @@ export async function createDiskContext(
       return false;
     }
   });
-  return buildContext(files, (f) => readFileSync(join(root, f), 'utf8'));
+  let trackedFiles: string[] = [];
+  try {
+    trackedFiles = execFileSync(
+      'git',
+      ['ls-files', '-z', '--', ':(glob,icase)**/.env', ':(glob,icase)**/.env.*'],
+      {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+        windowsHide: true,
+        timeout: 5000,
+      },
+    )
+      .split('\0')
+      .filter(Boolean);
+  } catch {
+    // Git is optional: unavailable Git and non-repository folders still scan normally.
+  }
+  return buildContext(files, (f) => readFileSync(join(root, f), 'utf8'), trackedFiles);
 }
 
 /** In-memory context, used by tests and by anyone embedding supalint. */
-export function createMemoryContext(files: Record<string, string>): ProjectContext {
-  return buildContext(Object.keys(files), (f) => {
-    const text = files[f];
-    if (text === undefined) throw new Error(`File not found in memory context: ${f}`);
-    return text;
-  });
+export function createMemoryContext(
+  files: Record<string, string>,
+  trackedFiles: readonly string[] = [],
+): ProjectContext {
+  return buildContext(
+    Object.keys(files),
+    (f) => {
+      const text = files[f];
+      if (text === undefined) throw new Error(`File not found in memory context: ${f}`);
+      return text;
+    },
+    trackedFiles,
+  );
 }

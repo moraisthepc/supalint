@@ -54,6 +54,8 @@ export interface ProjectContext {
   read(file: string): string;
   /** True if `file` is ignored by the project's .gitignore files. */
   isGitIgnored(file: string): boolean;
+  /** True if Git currently tracks `file`; false when tracking information is unavailable. */
+  isGitTracked(file: string): boolean;
 }
 
 export interface SupalintConfig {

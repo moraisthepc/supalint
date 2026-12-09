@@ -53,7 +53,7 @@ describe('cli', () => {
           '--fail-on',
           'critical',
           '--ignore-rules',
-          'SUPA001,SUPA002,SUPA004,SUPA005,SUPA010',
+          'SUPA001,SUPA002,SUPA003,SUPA004,SUPA005,SUPA010',
         )
       ).code,
     ).toBe(0);

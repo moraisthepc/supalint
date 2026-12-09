@@ -19,6 +19,7 @@ describe('fixture projects', () => {
     const summary = result.findings.map((f) => `${f.severity} ${f.ruleId} ${f.file}:${f.line}`);
     expect(summary).toMatchInlineSnapshot(`
       [
+        "critical SUPA003 .env.local:1",
         "critical SUPA001 .env.local:3",
         "critical SUPA010 app/dashboard/page.tsx:6",
         "critical SUPA001 components/AdminPanel.tsx:4",
@@ -26,7 +27,6 @@ describe('fixture projects', () => {
         "critical SUPA001 next.config.js:5",
         "critical SUPA005 supabase/migrations/20240101000000_init.sql:10",
         "critical SUPA004 supabase/migrations/20240101000000_init.sql:20",
-        "high SUPA003 .env.local:1",
         "high SUPA006 supabase/migrations/20240101000000_init.sql:27",
         "medium SUPA008 app/api/users/route.ts:3",
         "medium SUPA008 pages/api/export.ts:4",

@@ -38,7 +38,7 @@ Não são ataques sofisticados. Esses erros aparecem toda hora em apps feitos co
 ```text
 $ npx supalint
 
- CRITICAL (7)
+ CRITICAL (8)
 
   ✖ SUPA010  Supabase client created with the service key in a client component
     app/dashboard/page.tsx:6
@@ -56,7 +56,7 @@ $ npx supalint
 
   ...
 
-✖ 14 problems (7 critical, 2 high, 4 medium, 1 low) · 11 files scanned in 24ms
+✖ 14 problems (8 critical, 1 high, 4 medium, 1 low) · 11 files scanned in 24ms
 ```
 
 Essa é a saída real para [`test/fixtures/vulnerable`](test/fixtures/vulnerable), um app pequeno que comete todos os erros de propósito. As mensagens do CLI são em inglês.
@@ -81,19 +81,19 @@ Códigos de saída: `0` nada no nível de `--fail-on` ou acima, `1` achados no n
 
 ## Regras
 
-| ID                               | Severidade     | O que encontra                                                                                 |
-| -------------------------------- | -------------- | ---------------------------------------------------------------------------------------------- |
-| [SUPA001](docs/rules/SUPA001.md) | critical       | Service role key em código client, em variável `NEXT_PUBLIC_` ou no `env` do `next.config`     |
-| [SUPA002](docs/rules/SUPA002.md) | critical       | JWT com `"role": "service_role"` ou chave `sb_secret_` escrita no código                       |
-| [SUPA003](docs/rules/SUPA003.md) | high           | Arquivo `.env*` fora do `.gitignore`                                                           |
-| [SUPA004](docs/rules/SUPA004.md) | critical       | Tabela em `public` criada sem `enable row level security`                                      |
-| [SUPA005](docs/rules/SUPA005.md) | critical a low | Policy com `using (true)` / `with check (true)`, ou aberta para `anon` sem conferir quem chama |
-| [SUPA006](docs/rules/SUPA006.md) | high           | Função `security definer` sem `set search_path`                                                |
-| [SUPA007](docs/rules/SUPA007.md) | medium         | Bucket de storage criado com `public = true`                                                   |
-| [SUPA008](docs/rules/SUPA008.md) | medium         | Route handler / rota de API sem checagem de autenticação ou assinatura (heurística)            |
-| [SUPA009](docs/rules/SUPA009.md) | low            | `next.config` sem CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy          |
-| [SUPA010](docs/rules/SUPA010.md) | critical       | `createClient` com a service key dentro de componente client                                   |
-| [SUPA011](docs/rules/SUPA011.md) | critical       | **Só no modo live:** tabela que devolve linhas para a anon key                                 |
+| ID                               | Severidade      | O que encontra                                                                                 |
+| -------------------------------- | --------------- | ---------------------------------------------------------------------------------------------- |
+| [SUPA001](docs/rules/SUPA001.md) | critical        | Service role key em código client, em variável `NEXT_PUBLIC_` ou no `env` do `next.config`     |
+| [SUPA002](docs/rules/SUPA002.md) | critical        | JWT com `"role": "service_role"` ou chave `sb_secret_` escrita no código                       |
+| [SUPA003](docs/rules/SUPA003.md) | high / critical | `.env*` file not covered by `.gitignore` or already tracked by Git                             |
+| [SUPA004](docs/rules/SUPA004.md) | critical        | Tabela em `public` criada sem `enable row level security`                                      |
+| [SUPA005](docs/rules/SUPA005.md) | critical a low  | Policy com `using (true)` / `with check (true)`, ou aberta para `anon` sem conferir quem chama |
+| [SUPA006](docs/rules/SUPA006.md) | high            | Função `security definer` sem `set search_path`                                                |
+| [SUPA007](docs/rules/SUPA007.md) | medium          | Bucket de storage criado com `public = true`                                                   |
+| [SUPA008](docs/rules/SUPA008.md) | medium          | Route handler / rota de API sem checagem de autenticação ou assinatura (heurística)            |
+| [SUPA009](docs/rules/SUPA009.md) | low             | `next.config` sem CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy          |
+| [SUPA010](docs/rules/SUPA010.md) | critical        | `createClient` com a service key dentro de componente client                                   |
+| [SUPA011](docs/rules/SUPA011.md) | critical        | **Só no modo live:** tabela que devolve linhas para a anon key                                 |
 
 Cada página de regra explica o risco, mostra código vulnerável e corrigido e lista os falsos positivos conhecidos (em inglês). `npx supalint --list-rules` mostra a mesma lista.
 
