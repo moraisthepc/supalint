@@ -66,7 +66,7 @@ describe('cli', () => {
 
   it('prints JSON with --format json', async () => {
     const { stdout } = await run(vulnerable, '--format', 'json', '--fail-on', 'none');
-    expect(JSON.parse(stdout).summary.total).toBe(14);
+    expect(JSON.parse(stdout).summary.total).toBe(16);
   });
 
   it('writes SARIF to a file with --output and prints a summary on stderr', async () => {
@@ -74,7 +74,7 @@ describe('cli', () => {
     const { code, stdout, stderr } = await run(vulnerable, '-f', 'sarif', '-o', out);
     expect(code).toBe(1);
     expect(stdout).toBe('');
-    expect(stderr).toContain('14 finding(s)');
+    expect(stderr).toContain('16 finding(s)');
     expect(JSON.parse(readFileSync(out, 'utf8')).version).toBe('2.1.0');
   });
 

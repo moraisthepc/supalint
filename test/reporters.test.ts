@@ -17,7 +17,7 @@ describe('pretty reporter', () => {
     expect(critical).toBeGreaterThan(-1);
     expect(critical).toBeLessThan(high);
     expect(high).toBeLessThan(low);
-    expect(out).toMatch(/✖ 14 problems \(7 critical, 2 high, 4 medium, 1 low\)/);
+    expect(out).toMatch(/✖ 16 problems \(7 critical, 3 high, 5 medium, 1 low\)/);
     expect(out).toContain('supabase/migrations/20240101000000_init.sql:20');
     expect(out).toContain('Fix:');
     expect(out).toContain('Docs: https://github.com/moraisthepc/supalint/blob/main/docs/rules/');
@@ -37,7 +37,7 @@ describe('json reporter', () => {
   it('produces a parseable report with a summary', () => {
     const json = JSON.parse(formatJson(vulnerable, '1.2.3'));
     expect(json.tool).toEqual({ name: 'supalint', version: '1.2.3' });
-    expect(json.summary).toMatchObject({ total: 14, critical: 7, high: 2, medium: 4, low: 1 });
+    expect(json.summary).toMatchObject({ total: 16, critical: 7, high: 3, medium: 5, low: 1 });
     expect(json.findings[0]).toMatchObject({
       ruleId: expect.stringMatching(/^SUPA\d{3}$/),
       severity: 'critical',
@@ -73,7 +73,7 @@ describe('sarif reporter', () => {
   });
 
   it('maps severities to SARIF levels and includes locations', () => {
-    expect(run.results).toHaveLength(14);
+    expect(run.results).toHaveLength(16);
     const levels = new Set(run.results.map((r: { level: string }) => r.level));
     expect(levels).toEqual(new Set(['error', 'warning', 'note']));
     const result = run.results[0];

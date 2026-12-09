@@ -102,6 +102,7 @@ Exit codes: `0` nothing at or above `--fail-on`, `1` findings at or above `--fai
 | [SUPA009](docs/rules/SUPA009.md) | low             | `next.config` without CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy           |
 | [SUPA010](docs/rules/SUPA010.md) | critical        | `createClient` with the service key inside a client component                                       |
 | [SUPA011](docs/rules/SUPA011.md) | critical        | **Live mode only:** table that returns rows to the anon key                                         |
+| [SUPA012](docs/rules/SUPA012.md) | high to low     | Route handler / middleware / `next.config` with wildcard or reflected CORS                          |
 
 Every rule page explains the risk, shows vulnerable and fixed code, and lists known false positives. `npx supalint --list-rules` prints the same list.
 
