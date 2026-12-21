@@ -94,6 +94,7 @@ Códigos de saída: `0` nada no nível de `--fail-on` ou acima, `1` achados no n
 | [SUPA009](docs/rules/SUPA009.md) | low            | `next.config` sem CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy          |
 | [SUPA010](docs/rules/SUPA010.md) | critical       | `createClient` com a service key dentro de componente client                                   |
 | [SUPA011](docs/rules/SUPA011.md) | critical       | **Só no modo live:** tabela que devolve linhas para a anon key                                 |
+| [SUPA012](docs/rules/SUPA012.md) | medium         | Server action (`'use server'`) sem checagem de autenticação (heurística)                       |
 
 Cada página de regra explica o risco, mostra código vulnerável e corrigido e lista os falsos positivos conhecidos (em inglês). `npx supalint --list-rules` mostra a mesma lista.
 
@@ -206,7 +207,7 @@ O supalint complementa, e não substitui, o [Security Advisor do Supabase](https
 - [ ] Policies de storage em `storage.objects` que liberam tudo
 - [ ] CORS `*` com credenciais em route handlers
 - [ ] Rate limit ausente em rotas de autenticação
-- [ ] Server actions sem checagem de autenticação
+- [x] Server actions sem checagem de autenticação
 - [ ] Detectar `.env` que já foi commitado no git
 - [ ] Views sem `security_invoker` que contornam o RLS
 - [ ] `--fix` para os casos mecânicos (adicionar `enable row level security`, `set search_path = ''`)

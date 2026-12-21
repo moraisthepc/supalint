@@ -51,6 +51,12 @@ export function hasUseClientDirective(code: string): boolean {
   return /^(['"])use client\1/.test(stripped);
 }
 
+/** True when the file starts with a "use server" directive (comments and blank lines allowed before it). */
+export function hasUseServerDirective(code: string): boolean {
+  const stripped = stripJsComments(code).trimStart();
+  return /^(['"])use server\1/.test(stripped);
+}
+
 const REACT_HOOK =
   /\buse(?:State|Effect|LayoutEffect|Reducer|Ref|Context|Transition|Optimistic)\s*\(/;
 

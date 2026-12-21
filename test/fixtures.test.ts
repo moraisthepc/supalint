@@ -28,6 +28,7 @@ describe('fixture projects', () => {
         "critical SUPA004 supabase/migrations/20240101000000_init.sql:20",
         "high SUPA003 .env.local:1",
         "high SUPA006 supabase/migrations/20240101000000_init.sql:27",
+        "medium SUPA012 app/actions.ts:5",
         "medium SUPA008 app/api/users/route.ts:3",
         "medium SUPA008 pages/api/export.ts:4",
         "medium SUPA005 supabase/migrations/20240101000000_init.sql:14",
