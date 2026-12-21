@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- SUPA012 Server action without an authentication check (`'use server'` files exporting async functions with no auth check).
+
 ## [0.1.0] - 2026-12-07
 
 First public release.

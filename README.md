@@ -102,6 +102,7 @@ Exit codes: `0` nothing at or above `--fail-on`, `1` findings at or above `--fai
 | [SUPA009](docs/rules/SUPA009.md) | low             | `next.config` without CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy           |
 | [SUPA010](docs/rules/SUPA010.md) | critical        | `createClient` with the service key inside a client component                                       |
 | [SUPA011](docs/rules/SUPA011.md) | critical        | **Live mode only:** table that returns rows to the anon key                                         |
+| [SUPA012](docs/rules/SUPA012.md) | medium          | Server action (`'use server'`) with no authentication check (heuristic)                             |
 
 Every rule page explains the risk, shows vulnerable and fixed code, and lists known false positives. `npx supalint --list-rules` prints the same list.
 
@@ -234,7 +235,7 @@ supalint complements, and does not replace, the [Supabase Security Advisor](http
 - [ ] Storage policies on `storage.objects` that allow everything
 - [ ] CORS `*` with credentials in route handlers
 - [ ] Missing rate limiting on auth-related routes
-- [ ] Server actions without an auth check
+- [x] Server actions without an auth check
 - [ ] Detect `.env` files that are already tracked by git
 - [ ] Views without `security_invoker` that bypass RLS
 - [ ] `--fix` for the mechanical cases (adding `enable row level security`, `set search_path = ''`)
